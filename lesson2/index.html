@@ -22,12 +22,22 @@
     padding: 14px 16px; margin: 18px 0 26px; font-size: 16px;
   }
   .goal b { color: #ffd76a; }
-  section {
+  details.sec {
     background: #101736; border: 1px solid #232f63; border-radius: 14px;
-    padding: 18px 16px 20px; margin-bottom: 22px;
+    margin-bottom: 14px; overflow: hidden;
+    box-shadow: 0 6px 0 -2px #0c1330, 0 12px 0 -4px #0a1028;
   }
-  section h2 { font-size: 21px; margin-bottom: 6px; }
-  section h2 .no { color: #7fd4ff; margin-right: 6px; }
+  details.sec summary {
+    list-style: none; cursor: pointer; padding: 15px 16px;
+    display: flex; align-items: center;
+  }
+  details.sec summary::-webkit-details-marker { display: none; }
+  details.sec summary h2 { font-size: 19px; margin: 0; flex: 1; }
+  details.sec summary h2 .no { color: #7fd4ff; margin-right: 6px; }
+  details.sec summary::after { content: "▸"; color: #7fd4ff; font-size: 18px; transition: transform .2s; }
+  details.sec[open] summary::after { transform: rotate(90deg); }
+  details.sec .body { padding: 2px 16px 18px; }
+  .hint { color: #5f6c96; font-size: 13px; text-align: center; margin: -6px 0 16px; }
   .watch { color: #9aa7cc; font-size: 14px; margin-bottom: 10px; }
   video, img.still { width: 100%; border-radius: 10px; display: block; background: #000; }
   img.still { margin-top: 10px; }
@@ -64,8 +74,9 @@
   这一课只钉死一件事：<b>电容干活靠的是一个极板上的电荷进进出出</b>。充放电、通交流、隔直流、去耦、滤纹波，全是这一件事的不同长相。看懂这个，后面几课都是推论。
 </div>
 
-<section>
-  <h2><span class="no">①</span>充电：电子被「泵」到一个极板上，堆住</h2>
+<p class="hint">点每一节的标题，展开 / 收起</p>
+<details class="sec" open>
+  <summary><h2><span class="no">①</span>充电：电子被「泵」到一个极板上，堆住</h2></summary><div class="body">
   <div class="watch">▶ 先看动画（10 秒）：电池接上电容，蓝色电子沿导线流动</div>
   <video controls preload="metadata" src="videos/cap-charge.mp4"></video>
   <img class="still" src="frames/charge.jpg" alt="充电动画抽帧：电子沿导线流向极板">
@@ -78,10 +89,10 @@
   </ul>
   <p>记一句话：<b class="key">充电存的不是「电」，是分开的电荷 + 它们之间的电场。</b>就像把水泵到高处的水塔里，存的是势能。</p>
   <div class="warn"><b>动画有个小毛病，先纠正：</b>画面里那块圆表的指针是越走越高的，别按它理解电流——真实充电电流是<b>从大到小</b>的，刚接通那一瞬间最大。指针那个走势更像在表示极板电压在升高。</div>
-</section>
+</div></details>
 
-<section>
-  <h2><span class="no">②</span>放电：堆住的电子从外电路跑回去，中和掉</h2>
+<details class="sec">
+  <summary><h2><span class="no">②</span>放电：堆住的电子从外电路跑回去，中和掉</h2></summary><div class="body">
   <div class="watch">▶ 看动画（10 秒）：拿掉电池，把充好的电容接上灯泡</div>
   <video controls preload="metadata" src="videos/cap-discharge.mp4"></video>
   <img class="still" src="frames/discharge.jpg" alt="放电动画抽帧：电子流过灯泡，灯泡发亮">
@@ -93,10 +104,10 @@
     <li>放得快还是慢，看两样：<b class="key">容量越大存得越多、放得越久；负载电阻越大、放得越慢。</b>公式不推，记住这个定性结论就够用。</li>
   </ul>
   <p>充电和放电合起来看：<b class="key">电容就是个能快速存、快速放的「电荷小水塔」</b>——存和放都很快，但总量不大。这正是它在你板子上干所有活的本钱。</p>
-</section>
+</div></details>
 
-<section>
-  <h2><span class="no">③</span>通交流、隔直流：其实是同一件事的两面</h2>
+<details class="sec">
+  <summary><h2><span class="no">③</span>通交流、隔直流：其实是同一件事的两面</h2></summary><div class="body">
   <div class="watch">▶ 看动画（10 秒）：换上交流电源，灯泡一直亮着不灭</div>
   <video controls preload="metadata" src="videos/cap-ac.mp4"></video>
   <img class="still" src="frames/ac.jpg" alt="交流动画抽帧：交流电源、电容、持续发亮的灯泡">
@@ -105,17 +116,17 @@
   <p><b class="key">通交流：</b>交流电压不停换方向。电容刚充到正的一半，电压反过来了，它就先放电、再反着充……<b class="key">永远在充电—放电—反向充电里循环</b>，外电路里的电流也就一直来回跑，灯泡一直亮。从外面看，就像交流「通过」了电容。</p>
   <div class="warn"><b>最关键的纠正，钉死：</b>交流「通过」是假象。<b>从头到尾，没有任何一个电子穿过中间的绝缘层。</b>动画里两极板之间那道蓝光是电场在隔空呼应，不是电子飞过去了。真实发生的只有一件事：<b>极板上的电荷进进出出，导线里的电子来回跑。</b>谁跟你说「电子穿过电容」，谁就是错的。</div>
   <p>再补一个结论（不推导）：<b class="key">频率越高，电容越容易「通过」；频率越低越像堵墙；到直流（频率为零）就彻底堵死。</b>这句话是后面学滤波的根。</p>
-</section>
+</div></details>
 
-<section>
-  <h2><span class="no">④</span>落到你的发声板：这三件事天天在上演</h2>
+<details class="sec">
+  <summary><h2><span class="no">④</span>落到你的发声板：这三件事天天在上演</h2></summary><div class="body">
   <ul class="board">
     <li><b>去耦电容顶电流（充电+放电）：</b>模组和麦克风电源脚旁边的 0.1µF、10µF。ESP32 发射 Wi-Fi 时会瞬间猛吸电流，电源线供不上，去耦电容就先<b>放电顶上</b>，空闲时再慢慢<b>充回来</b>——动画 ①② 在以纳秒为单位反复上演。它必须贴着芯片放，离远了顶不上（第 7 课细讲）。</li>
     <li><b>LM2596 输出电容抹纹波（充电+放电）：</b>开关电源的输出是一跳一跳的台阶。那颗 470µF 在电压高时<b>充电收下多余的</b>、低时<b>放电补上缺口</b>，把台阶抹成接近直线。容量给小了，5V 轨上的纹波就压不住。</li>
     <li><b>功放旁的 470µF 补大电流（放电）：</b>低音一响，功放瞬间要大电流，电源来不及，靠这颗电容放电垫上。不然 5V 被瞬间拉低，声音发破、模组还可能重启。</li>
     <li class="none"><b>音频耦合电容（通交流隔直流）：</b>老式模拟音频电路里靠它挡直流、过声音信号。<b>你的板子是 I2S 数字音频，没有这颗电容，用不上</b>——知道原理即可，别往板子上加。</li>
   </ul>
-</section>
+</div></details>
 
 <div class="sum">
   <h2>记住三句话就够</h2>

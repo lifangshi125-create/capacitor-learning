@@ -22,12 +22,22 @@
     padding: 14px 16px; margin: 18px 0 26px; font-size: 16px;
   }
   .goal b { color: #ffd76a; }
-  section {
+  details.sec {
     background: #101736; border: 1px solid #232f63; border-radius: 14px;
-    padding: 18px 16px 20px; margin-bottom: 22px;
+    margin-bottom: 14px; overflow: hidden;
+    box-shadow: 0 6px 0 -2px #0c1330, 0 12px 0 -4px #0a1028;
   }
-  section h2 { font-size: 21px; margin-bottom: 6px; }
-  section h2 .no { color: #7fd4ff; margin-right: 6px; }
+  details.sec summary {
+    list-style: none; cursor: pointer; padding: 15px 16px;
+    display: flex; align-items: center;
+  }
+  details.sec summary::-webkit-details-marker { display: none; }
+  details.sec summary h2 { font-size: 19px; margin: 0; flex: 1; }
+  details.sec summary h2 .no { color: #7fd4ff; margin-right: 6px; }
+  details.sec summary::after { content: "▸"; color: #7fd4ff; font-size: 18px; transition: transform .2s; }
+  details.sec[open] summary::after { transform: rotate(90deg); }
+  details.sec .body { padding: 2px 16px 18px; }
+  .hint { color: #5f6c96; font-size: 13px; text-align: center; margin: -6px 0 16px; }
   .watch { color: #9aa7cc; font-size: 14px; margin-bottom: 10px; }
   video, img.still { width: 100%; border-radius: 10px; display: block; background: #000; }
   img.still { margin-top: 10px; }
@@ -73,18 +83,19 @@
   这一课只钉死一件事：<b>买陶瓷电容，先看材质代码，再看容值。</b>同样标着 10µF，C0G、X7R、X5R、Y5V 是四种完全不同的脾气——有的稳如砝码，有的容值能自己蒸发掉八成。
 </div>
 
-<section>
-  <h2><span class="no">①</span>两大阵营：一个图稳，一个图大</h2>
+<p class="hint">点每一节的标题，展开 / 收起</p>
+<details class="sec" open>
+  <summary><h2><span class="no">①</span>两大阵营：一个图稳，一个图大</h2></summary><div class="body">
   <p>陶瓷电容的「介质」就是两块极板中间夹的那层陶瓷。介质的材料配方，决定了它属于哪个阵营：</p>
   <ul>
     <li><b class="key">Class I（一类瓷）——代表 C0G / NP0。</b>介电常数低（≤200），意思是这层陶瓷「帮着存电」的能力弱，所以容值做不大，0.1µF 量级就到头了。换来的好处是<b class="key">极稳</b>：温度系数只有 ±30ppm/°C（温度变 100℃，容值才动 0.3%），损耗还低。它贵不在材料，贵在稳定。（NP0 和 C0G 是同一个东西的两个名字，NP0 是老叫法。）</li>
     <li><b class="key">Class II / III（二、三类瓷）——代表 X7R、X5R、Y5V。</b>用的是铁电介质，介电常数几千到两万，存电能力强几十上百倍，所以小小一颗 0805 能塞下 10µF、22µF。代价是这种介质有「脾气」：<b class="key">容值会随温度漂移，还会随两端直流电压变小</b>（直流偏压那笔账第 6 课细算）。</li>
   </ul>
   <p>一句话记：<b class="key">C0G 像标准砝码，不大但准；X7R 们像橡皮筋，能拉很长，但天一冷一热读数就飘。</b></p>
-</section>
+</div></details>
 
-<section>
-  <h2><span class="no">②</span>三字符代码，自己会解码</h2>
+<details class="sec">
+  <summary><h2><span class="no">②</span>三字符代码，自己会解码</h2></summary><div class="body">
   <p>X7R、X5R、Y5V 不是厂家随便起的名，是 EIA（美国电子工业联盟）定的代码，<b class="key">三个字符各管一件事</b>，拆开就能读出这颗电容的温度底线：</p>
   <table>
     <tr><th>位置</th><th>字符</th><th>含义</th></tr>
@@ -106,10 +117,10 @@
     <li><b class="key">X5R</b> = −55 ~ +85℃，±15% —— 跟 X7R 只差在热的上限低一档。</li>
     <li><b class="key">Y5V</b> = −30 ~ +85℃，+22% / −82% —— 范围最窄，漂移大到没边，它就是下一节的主角。</li>
   </ul>
-</section>
+</div></details>
 
-<section>
-  <h2><span class="no">③</span>升温时，四种介质的容值各掉多少</h2>
+<details class="sec">
+  <summary><h2><span class="no">③</span>升温时，四种介质的容值各掉多少</h2></summary><div class="body">
   <div class="watch">▶ 先看动画找感觉（10 秒）：四颗电容一起加热，上面的「存电量」条掉得各不相同——从左到右依次是 C0G、X7R、X5R、Y5V</div>
   <video controls preload="metadata" src="videos/cap-temp-drift.mp4"></video>
   <img class="still" src="frames/temp-drift.jpg" alt="动画抽帧：加热中，四颗电容的存电量条高度不同">
@@ -123,24 +134,24 @@
     <li><b class="key">X7R、X5R 在 ±15% 的带子里缓缓变</b>，差别只在 X5R 到 +85℃ 就到头了，X7R 能扛到 +125℃。</li>
     <li><b class="key">Y5V 两头都塌</b>：冷到 −30℃ 先掉一半多，热到 +85℃ 只剩 18%。它只在室温附近那一小段像个正经电容。</li>
   </ul>
-</section>
+</div></details>
 
-<section>
-  <h2><span class="no">④</span>稳定性排序 + 一个扎心例子</h2>
+<details class="sec">
+  <summary><h2><span class="no">④</span>稳定性排序 + 一个扎心例子</h2></summary><div class="body">
   <div class="rank">稳定性：<b>NP0（C0G）＞ X7R ＞ X5R ＞ Y5V</b></div>
   <p>扎心例子，算笔账：一颗标着 <b class="key">10µF 的 Y5V</b>，到了温度极限（比如热到 +85℃），按 −82% 算，<b class="key">实际只剩 10 × 0.18 = 1.8µF，不到 2µF</b>。你以为电路里装的是 10µF，真正在干活的只有 1.8µF。</p>
   <p>而且这还只是温度一笔账。温度账之外还有<b class="key">直流偏压</b>那笔账（两端电压越高、容值缩得越多），两笔叠起来只会更惨——第 6 课专门算。结论先记下：<b class="key">Y5V 的标称容值只能当参考，不能当数用。</b></p>
-</section>
+</div></details>
 
-<section>
-  <h2><span class="no">⑤</span>落到发声板：他板子上的电容各该用哪类</h2>
+<details class="sec">
+  <summary><h2><span class="no">⑤</span>落到发声板：他板子上的电容各该用哪类</h2></summary><div class="body">
   <ul class="board">
     <li><b>去耦电容（模组旁的 0.1µF、AMS1117 两边的电容）：</b>这活对容值不敏感，差个三五成照样顶电流、滤杂波。<b>X7R / X5R 随便用</b>，别为它花 C0G 的冤枉钱。</li>
     <li><b>EN 复位 RC（10kΩ + 1µF）：</b>上电延时靠电阻×容值算出来，是<b>全板唯一对容值有点要求的位置</b>。用 X7R，别用 Y5V——容值飘到没谱，延时就飘到没谱。</li>
     <li><b>C0G 的位置（射频匹配、精密定时）：</b><span class="none">他的板子上没有这种位置，如实标注：用不上，不用买。</span></li>
     <li><b>买料提醒：</b>立创基础库的 0805 陶瓷电容多为 X7R / X5R，正好够用；下单前瞄一眼详情页的<b>「材质」一栏</b>确认，别只看容值和封装就下单。</li>
   </ul>
-</section>
+</div></details>
 
 <div class="sum">
   <h2>记住三句话</h2>

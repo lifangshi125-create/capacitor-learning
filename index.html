@@ -7,89 +7,139 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; background: #0d1526; color: #e8edf5; line-height: 1.7; }
-  .wrap { max-width: 860px; margin: 0 auto; padding: 32px 18px 60px; }
-  header { text-align: center; padding: 36px 0 10px; }
-  header h1 { font-size: 30px; letter-spacing: 1px; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 40px 18px 56px; }
+  header { text-align: center; margin-bottom: 30px; }
+  header .kicker { color: #57b6ff; font-size: 12px; letter-spacing: 4px; }
+  header h1 { font-size: 27px; font-weight: 600; margin: 10px 0 6px; }
   header h1 .cap { color: #57b6ff; }
-  header p.sub { color: #9fb2cc; margin-top: 8px; font-size: 15px; }
-  .method { background: #14213d; border: 1px solid #23365e; border-radius: 12px; padding: 16px 20px; margin: 22px 0 8px; font-size: 15px; }
-  .method b { color: #57b6ff; }
-  h2 { font-size: 20px; margin: 30px 0 14px; border-left: 4px solid #57b6ff; padding-left: 10px; }
-  .lesson { display: block; background: #14213d; border: 1px solid #23365e; border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; text-decoration: none; color: inherit; }
-  a.lesson:hover { border-color: #57b6ff; }
-  .lesson .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-  .lesson h3 { font-size: 17px; }
-  .badge { font-size: 12px; padding: 2px 10px; border-radius: 20px; white-space: nowrap; }
-  .done { background: #14532d; color: #86efac; }
-  .chat { background: #3b2f63; color: #c4b5fd; }
-  .todo { background: #26314a; color: #8fa3c4; }
-  .lesson p { color: #9fb2cc; font-size: 14px; margin-top: 4px; }
-  .res a { color: #57b6ff; }
-  .res li { margin: 6px 0 6px 20px; color: #c6d2e4; font-size: 15px; }
-  footer { text-align: center; color: #5f7191; font-size: 13px; margin-top: 44px; }
-  .progress { background: #1b2a4a; border-radius: 20px; height: 10px; overflow: hidden; margin-top: 12px; }
-  .progress i { display: block; height: 100%; width: 43%; background: linear-gradient(90deg, #2f7fe0, #57b6ff); }
+  header p.sub { color: #8fa3c4; font-size: 13.5px; }
+  .progress { background: #1b2a4a; border-radius: 20px; height: 6px; overflow: hidden; margin: 18px auto 6px; max-width: 420px; }
+  .progress i { display: block; height: 100%; width: 57%; background: #57b6ff; }
+  .ptext { color: #5f7191; font-size: 12.5px; text-align: center; }
+  .method { color: #8fa3c4; font-size: 13.5px; text-align: center; margin: 16px 0 30px; }
+  .method b { color: #c6d2e4; font-weight: 600; }
+
+  /* 层叠卡片：默认只露标题行，点开才展开 */
+  details.lesson {
+    background: #14213d; border: 1px solid #23365e; border-radius: 12px;
+    margin-bottom: 14px; overflow: hidden;
+    box-shadow: 0 6px 0 -2px #0e1930, 0 12px 0 -4px #0b1425;
+  }
+  details.lesson summary {
+    list-style: none; cursor: pointer; padding: 15px 18px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  details.lesson summary::-webkit-details-marker { display: none; }
+  details.lesson summary .no { color: #57b6ff; font-size: 13px; white-space: nowrap; }
+  details.lesson summary h3 { font-size: 16.5px; font-weight: 600; flex: 1; }
+  details.lesson summary .st { font-size: 12px; white-space: nowrap; }
+  .st.done { color: #86efac; }
+  .st.chat { color: #c4b5fd; }
+  .st.todo { color: #5f7191; }
+  details.lesson summary::after { content: "▸"; color: #57b6ff; transition: transform .2s; }
+  details.lesson[open] summary::after { transform: rotate(90deg); }
+  details.lesson .body { padding: 2px 18px 16px; }
+  details.lesson .body p { color: #9fb2cc; font-size: 14px; }
+  a.go {
+    display: inline-block; margin-top: 10px; color: #57b6ff; font-size: 14px;
+    text-decoration: none; border: 1px solid #2c4a7c; border-radius: 8px; padding: 5px 14px;
+  }
+  a.go:hover { border-color: #57b6ff; }
+
+  details.plain {
+    border: 1px solid #23365e; border-radius: 12px; margin-top: 26px; overflow: hidden;
+    box-shadow: 0 6px 0 -2px #0e1930, 0 12px 0 -4px #0b1425; background: #101c33;
+  }
+  details.plain summary {
+    list-style: none; cursor: pointer; padding: 13px 18px; color: #c6d2e4; font-size: 15px;
+    display: flex; align-items: center;
+  }
+  details.plain summary::-webkit-details-marker { display: none; }
+  details.plain summary::after { content: "▸"; color: #57b6ff; margin-left: auto; transition: transform .2s; }
+  details.plain[open] summary::after { transform: rotate(90deg); }
+  details.plain .body { padding: 0 18px 14px; }
+  details.plain li { margin: 6px 0 6px 20px; color: #9fb2cc; font-size: 14px; }
+  details.plain a { color: #57b6ff; }
+  footer { text-align: center; color: #46587a; font-size: 12.5px; margin-top: 40px; }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>⚡ <span class="cap">电容</span>学习专属网站</h1>
-    <p class="sub">硬件基础课 · 从《8000字总结最强电容选型指南》出发，一课一课真正弄懂</p>
+    <div class="kicker">硬件基础课 · 电容篇</div>
+    <h1><span class="cap">电容</span>学习专属网站</h1>
+    <p class="sub">从《8000字总结最强电容选型指南》出发，一课一课真正弄懂</p>
     <div class="progress"><i></i></div>
-    <p class="sub" style="font-size:13px;">进度：7 课已完成 3 课</p>
+    <p class="ptext">进度 4 / 7 · 点任意一课展开</p>
   </header>
 
-  <div class="method">
-    <b>学法固定：</b>看一小段动画 → 大白话讲透 → 落到自己的发声板（ESP32-S31 语音百科板）上对应的电容 → 提问 → 下一课。对项目没帮助的知识点直接跳过，不绕弯。
-  </div>
+  <p class="method"><b>学法：</b>看动画 → 讲透 → 落到发声板 → 提问 → 下一课。对项目没帮助的直接跳过。</p>
 
-  <h2>课程</h2>
+  <details class="lesson">
+    <summary><span class="no">第 1 课</span><h3>电容的构成与容值</h3><span class="st chat">已讲（对话）</span></summary>
+    <div class="body">
+      <p>MLCC 是几百层陶瓷与电极叠出来的；容值 C=Q/V 是什么；陶瓷与电解在板子上的分工。这一课在对话里讲完，没有单独讲义。</p>
+    </div>
+  </details>
 
-  <div class="lesson">
-    <div class="top"><h3>第 1 课 · 电容的构成与容值</h3><span class="badge chat">已讲（对话）</span></div>
-    <p>MLCC 是几百层陶瓷与电极叠出来的；容值 C=Q/V 是什么；陶瓷与电解在板子上的分工。</p>
-  </div>
+  <details class="lesson">
+    <summary><span class="no">第 2 课</span><h3>充放电与通交流隔直流</h3><span class="st done">图文讲义 ✓</span></summary>
+    <div class="body">
+      <p>三段自制动画：充电、放电、交流通过。讲清「没有电子穿过绝缘层」，以及去耦电容靠充放电顶电流。</p>
+      <a class="go" href="lesson2/index.html">打开讲义 →</a>
+    </div>
+  </details>
 
-  <a class="lesson" href="lesson2/index.html">
-    <div class="top"><h3>第 2 课 · 充放电与通交流隔直流</h3><span class="badge done">图文讲义 ✓</span></div>
-    <p>三段自制动画：充电、放电、交流通过。讲清「没有电子穿过绝缘层」，以及去耦电容靠充放电顶电流。</p>
-  </a>
+  <details class="lesson">
+    <summary><span class="no">第 3 课</span><h3>陶瓷介质四大分类</h3><span class="st done">图文讲义 ✓</span></summary>
+    <div class="body">
+      <p>C0G / X7R / X5R / Y5V：三个字母怎么读、温度曲线真图、一颗 10µF 的 Y5V 为什么只剩 1.8µF。</p>
+      <a class="go" href="lesson3/index.html">打开讲义 →</a>
+    </div>
+  </details>
 
-  <a class="lesson" href="lesson3/index.html">
-    <div class="top"><h3>第 3 课 · 陶瓷介质四大分类</h3><span class="badge done">图文讲义 ✓</span></div>
-    <p>C0G / X7R / X5R / Y5V：三个字母怎么读、温度曲线真图、一颗 10µF 的 Y5V 为什么只剩 1.8µF。</p>
-  </a>
+  <details class="lesson">
+    <summary><span class="no">第 4 课</span><h3>高频特性与自谐振</h3><span class="st done">图文讲义 ✓</span></summary>
+    <div class="body">
+      <p>一段扫频动画 + 真计算的阻抗曲线图：等效电路三件套、V 形曲线与自谐振、0.1µF / 10µF / 470µF 按频率分工。</p>
+      <a class="go" href="lesson4/index.html">打开讲义 →</a>
+    </div>
+  </details>
 
-  <div class="lesson">
-    <div class="top"><h3>第 4 课 · 高频特性与自谐振</h3><span class="badge todo">待学</span></div>
-    <p>电容到了高频为什么「不像电容」；去耦为什么偏偏用 0.1µF。跟发声板关系最紧的一课。</p>
-  </div>
+  <details class="lesson">
+    <summary><span class="no">第 5 课</span><h3>ESR / 纹波电流 / 耐压</h3><span class="st todo">待学</span></summary>
+    <div class="body">
+      <p>LM2596 两头电容和功放 470µF 的选型账：ESR 多大算大、纹波电流为什么会烧电容。</p>
+    </div>
+  </details>
 
-  <div class="lesson">
-    <div class="top"><h3>第 5 课 · ESR / 纹波电流 / 耐压</h3><span class="badge todo">待学</span></div>
-    <p>LM2596 两头电容和功放 470µF 的选型账：ESR 多大算大、纹波电流为什么会烧电容。</p>
-  </div>
+  <details class="lesson">
+    <summary><span class="no">第 6 课</span><h3>容值三坑：温度、直流偏压、老化</h3><span class="st todo">待学</span></summary>
+    <div class="body">
+      <p>3.3V 轨上那颗标称 10µF 的电容，实际上电后还剩多少——最扎心的一课。</p>
+    </div>
+  </details>
 
-  <div class="lesson">
-    <div class="top"><h3>第 6 课 · 容值三坑：温度、直流偏压、老化</h3><span class="badge todo">待学</span></div>
-    <p>3.3V 轨上那颗标称 10µF 的电容，实际上电后还剩多少——最扎心的一课。</p>
-  </div>
+  <details class="lesson">
+    <summary><span class="no">第 7 课</span><h3>选型总结与去耦半径</h3><span class="st todo">待学</span></summary>
+    <div class="body">
+      <p>拿整块发声板的电容复盘一遍收尾：选型对不对、摆位对不对。</p>
+    </div>
+  </details>
 
-  <div class="lesson">
-    <div class="top"><h3>第 7 课 · 选型总结与去耦半径</h3><span class="badge todo">待学</span></div>
-    <p>拿整块发声板的电容复盘一遍收尾：选型对不对、摆位对不对。</p>
-  </div>
+  <details class="plain">
+    <summary>配套资源</summary>
+    <div class="body">
+      <ul>
+        <li>主线视频：《第二讲：0基础学硬件基础-电容篇》（B站，硬核发烧友-培训收徒）<a href="https://www.bilibili.com/video/BV1xN4U6EEHf" target="_blank" rel="noopener">BV1xN4U6EEHf</a></li>
+        <li>可视化补充：《可视化电容》（B站，知海摸鱼）<a href="https://www.bilibili.com/video/BV1WVtje7EHg/" target="_blank" rel="noopener">BV1WVtje7EHg</a></li>
+        <li>充放电实验：《实验8：观察电容器的充、放电现象》（B站，秒懂物理）<a href="https://www.bilibili.com/video/BV1Nz4y1B7rM/" target="_blank" rel="noopener">BV1Nz4y1B7rM</a></li>
+        <li>底本：《8000字总结最强电容选型指南》（PDF）</li>
+      </ul>
+    </div>
+  </details>
 
-  <h2>配套资源</h2>
-  <ul class="res">
-    <li>主线视频：《第二讲：0基础学硬件基础-电容篇》（B站，硬核发烧友-培训收徒）<a href="https://www.bilibili.com/video/BV1xN4U6EEHf" target="_blank" rel="noopener">BV1xN4U6EEHf</a></li>
-    <li>可视化补充：《可视化电容》（B站，知海摸鱼）<a href="https://www.bilibili.com/video/BV1WVtje7EHg/" target="_blank" rel="noopener">BV1WVtje7EHg</a></li>
-    <li>充放电实验：《实验8：观察电容器的充、放电现象》（B站，秒懂物理）<a href="https://www.bilibili.com/video/BV1Nz4y1B7rM/" target="_blank" rel="noopener">BV1Nz4y1B7rM</a></li>
-    <li>底本：《8000字总结最强电容选型指南》（PDF）</li>
-  </ul>
-
-  <footer>硬件基础课 · 电容篇 ｜ 学完电容接电阻篇（《5000字总结最强电阻选型指南》）</footer>
+  <footer>学完电容篇，接电阻篇</footer>
 </div>
 </body>
 </html>
