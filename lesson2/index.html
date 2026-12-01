@@ -142,20 +142,22 @@
 </div>
 
 <script>
-// 素材以文本形式托管，打开页面时自动解码成图片/视频
-document.querySelectorAll('[data-b64]').forEach(function (el) {
+// 素材以文本形式托管，打开页面时自动解码成图片/视频；加载失败自动重试
+function loadMedia(el, tries) {
   var path = el.getAttribute('data-b64');
   var mime = /\.mp4\.b64$/.test(path) ? 'video/mp4' : (/\.png\.b64$/.test(path) ? 'image/png' : 'image/jpeg');
-  fetch(path).then(function (r) { return r.text(); }).then(function (t) {
+  fetch(path).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) {
     var bin = atob(t.replace(/\s+/g, ''));
     var bytes = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     el.src = URL.createObjectURL(new Blob([bytes], { type: mime }));
     if (el.tagName === 'VIDEO') el.load();
   }).catch(function () {
-    el.insertAdjacentHTML('afterend', '<div class="cap">素材加载失败，刷新一下再试</div>');
+    if (tries < 3) setTimeout(function () { loadMedia(el, tries + 1); }, 3000);
+    else el.insertAdjacentHTML('afterend', '<div class="cap">素材加载失败，刷新一下再试</div>');
   });
-});
+}
+document.querySelectorAll('[data-b64]').forEach(function (el) { loadMedia(el, 0); });
 </script>
 </body>
 </html>
