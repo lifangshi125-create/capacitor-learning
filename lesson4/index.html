@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第4课 · 高频特性与自谐振</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0a0f24; color: #e8ecf8;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    line-height: 1.75; font-size: 17px;
+    padding: 20px 14px 48px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  header { text-align: center; padding: 18px 0 8px; }
+  header .kicker { color: #7fd4ff; font-size: 14px; letter-spacing: 2px; }
+  header h1 { font-size: 27px; line-height: 1.4; margin: 8px 0 6px; }
+  header .sub { color: #9aa7cc; font-size: 14px; }
+  .goal {
+    background: #121a3d; border: 1px solid #26336b; border-radius: 12px;
+    padding: 14px 16px; margin: 18px 0 22px; font-size: 16px;
+  }
+  .goal b { color: #ffd76a; }
+  details {
+    background: #101736; border: 1px solid #232f63; border-radius: 12px;
+    margin-bottom: 14px; overflow: hidden;
+  }
+  summary {
+    list-style: none; cursor: pointer;
+    padding: 14px 16px; font-size: 19px; font-weight: 600;
+    display: flex; align-items: center; gap: 8px;
+    user-select: none; -webkit-user-select: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary .no { color: #7fd4ff; }
+  summary .arrow {
+    margin-left: auto; color: #7fd4ff; font-size: 15px;
+    transition: transform .2s ease; flex: none;
+  }
+  details[open ] summary .arrow { transform: rotate(180deg); }
+  details[open ] summary { border-bottom: 1px solid #232f63; }
+  .body { padding: 6px 16px 16px; }
+  .watch { color: #9aa7cc; font-size: 14px; margin: 8px 0 10px; }
+  video, img.still { width: 100%; border-radius: 10px; display: block; background: #000; }
+  img.still { margin-top: 10px; }
+  .cap { color: #9aa7cc; font-size: 13px; text-align: center; margin: 6px 0 12px; }
+  p { margin: 10px 0; }
+  b.key { color: #ffd76a; }
+  .warn {
+    background: #2a1430; border: 1px solid #6b2a4a; border-radius: 10px;
+    padding: 10px 14px; margin: 12px 0; font-size: 15.5px;
+  }
+  .warn b { color: #ff9db1; }
+  ul { margin: 8px 0 8px 20px; }
+  li { margin: 6px 0; }
+  .board li b { color: #8df0b3; }
+  table {
+    width: 100%; border-collapse: collapse; margin: 12px 0;
+    font-size: 15.5px; background: #0d1430;
+  }
+  th, td { border: 1px solid #26336b; padding: 8px 10px; text-align: left; }
+  th { background: #16204a; color: #7fd4ff; font-weight: 600; }
+  td.code { color: #ffd76a; font-weight: 700; white-space: nowrap; }
+  details.sum { background: #0e2a1e; border-color: #1f5c3d; }
+  details.sum summary { color: #8df0b3; }
+  details.sum summary .arrow { color: #8df0b3; }
+  details.sum[open ] summary { border-bottom-color: #1f5c3d; }
+  footer { text-align: center; color: #5f6c96; font-size: 13px; margin-top: 26px; }
+  footer a { color: #7fd4ff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">硬件基础课 · 电容篇</div>
+  <h1>第 4 课：高频特性<br>与自谐振</h1>
+  <div class="sub">对应《电容选型指南》第 5 节 ｜ 图文为主，配 1 段自制动画（10 秒）｜ 点标题展开每一节</div>
+</header>
+
+<div class="goal">
+  这一课只钉死一件事：<b>电容只在一段频率范围内像电容。</b>频率太高，它会先变成一颗电阻，最后干脆变成一颗电感。分界点叫自谐振频率——去耦电容选 0.1µF 还是 10µF，看的就是它。
+</div>
+
+<details open>
+  <summary><span class="no">①</span>真实电容的等效电路：里面藏着三件东西<span class="arrow">▾</span></summary>
+  <div class="body">
+    <p>前几课讲的都是「理想电容」：两块极板夹一层绝缘，干净利落。但真实的电容做出来、焊到板子上，还附带两样甩不掉的东西：</p>
+    <img class="still" data-b64="images/eq-circuit.png.b64" alt="等效电路图：ESR 电阻、C 理想电容、ESL 电感三件串联在两个引脚之间">
+    <div class="cap">真实电容的等效电路：三件串联，电流必须依次穿过它们</div>
+    <ul>
+      <li><b class="key">C——理想电容本体。</b>就是前几课讲的那个存电荷的家伙。</li>
+      <li><b class="key">ESR——等效串联电阻。</b>极板、电极、引脚都不是超导体，电流流过总有损耗，把这些损耗打包成一颗串联的小电阻，就是 ESR。它决定电容发热和谷底有多深，第 5 课细算。</li>
+      <li><b class="key">ESL——等效串联电感。</b>只要是导线和金属片，就有电感：引脚有、封装内部的电极引出结构有、焊盘和走线也有。打包成一颗串联的小电感，就是 ESL。<b class="key">这一课的主角就是它</b>——数值不大（贴片陶瓷约 1nH 量级），低频时毫无存在感，频率一高就翻脸。</li>
+    </ul>
+    <p>记住这个画面：<b class="key">你买的从来不是一颗电容，而是「电容 + 电阻 + 电感」的串联套餐。</b>低频时电容说了算，看不出破绽；频率越高，另外两件的话语权越大。</p>
+  </div>
+</details>
+
+<details>
+  <summary><span class="no">②</span>V 形曲线与自谐振：频率扫过去，它就现原形<span class="arrow">▾</span></summary>
+  <div class="body">
+    <div class="watch">▶ 先看动画找感觉（10 秒）：频率从低到高扫过，光点沿着阻抗曲线走——先一路下滑，到底发光，再一路爬升；右上角的图标过了谷底就从电容变成了线圈</div>
+    <video controls preload="metadata" data-b64="videos/srf-sweep.mp4.b64"></video>
+    <img class="still" data-b64="frames/srf-capacitive.jpg.b64" alt="动画抽帧：下滑段，光点沿曲线下降，旁边标着像电容">
+    <div class="cap">抽帧 1：低频段，光点一路下滑——频率越高，阻抗越低，这时它「像电容」</div>
+    <img class="still" data-b64="frames/srf-valley.jpg.b64" alt="动画抽帧：光点到达谷底发光，旁边标着自谐振了">
+    <div class="cap">抽帧 2：光点滑到谷底发光——这里就是自谐振点</div>
+    <img class="still" data-b64="frames/srf-full.jpg.b64" alt="动画抽帧：完整 V 形曲线，右段标着变电感了，右上角图标已变成线圈">
+    <div class="cap">抽帧 3：完整 V 形——过了谷底，图标变成线圈，它「变电感了」</div>
+    <div class="warn"><b>动画有三处要纠正，别按它记数值：</b>①它把谷底画成贴着横轴的<b>尖点</b>，真实谷底是圆滑的，而且<b>不为零</b>——谷底还剩一颗 ESR 的阻抗（毫欧级）；②它的横轴是<b>均匀刻度</b>，真实世界频率要按对数看（每一格 ×10），左右两半的陡缓和动画里不一样；③它没画数字，<b>真实曲线和数值以下面这张计算图为准</b>。动画只负责让你记住形状和三段分工。</div>
+    <p>把三段拆开看，其实就是 C 和 ESL 在抢方向盘：</p>
+    <ul>
+      <li><b class="key">低频段（容性区）：</b>容抗 1/(2πfC) 唱主角。频率越高、容抗越小，阻抗一路下滑——这就是第 2 课说的「频率越高越容易通过」。</li>
+      <li><b class="key">谷底（自谐振频率 SRF）：</b>容抗和感抗正好相等、互相抵消，只剩 ESR 一颗电阻，阻抗降到最低。公式：<b class="key">SRF = 1 / (2π√(LC))</b>——C 越大、L 越大，谷底来得越早。</li>
+      <li><b class="key">高频段（感性区）：</b>感抗 2πfL 反超。频率越高、感抗越大，阻抗掉头往上爬。<b class="key">过了 SRF，这颗「电容」在电路眼里就是一颗电感</b>，你让它滤高频噪声，它反而越滤越堵。</li>
+    </ul>
+    <img class="still" data-b64="images/zcurve.png.b64" alt="阻抗—频率曲线图：0.1µF、10µF、470µF 三条 V 形曲线及各自谷底位置">
+    <div class="cap">三颗电容的阻抗—频率真曲线（按 |Z| 公式计算；图中 ESL 为估算值）</div>
+    <p>看图抓三个数（ESL 按常见封装估算，µF 级贴片陶瓷约 1nH、电解引脚长取 15nH）：</p>
+    <table>
+      <tr><th>电容</th><th>ESL（估算）</th><th>自谐振频率</th><th>它能「像电容」到多高</th></tr>
+      <tr><td class="code">0.1µF 陶瓷</td><td>1nH</td><td>≈16MHz</td><td>MHz 级高频噪声归它管</td></tr>
+      <tr><td class="code">10µF 陶瓷</td><td>1nH</td><td>≈1.6MHz</td><td>中低频是主力，过了 1.6MHz 开始掉链子</td></tr>
+      <tr><td class="code">470µF 电解</td><td>15nH</td><td>≈60kHz</td><td>60kHz 以上就变电感，高频场合指望不上</td></tr>
+    </table>
+    <p>规律一句话：<b class="key">容值越大，谷底越靠左，能干活的频率上限越低。</b>大电容不是「更强」，是「更慢」。</p>
+  </div>
+</details>
+
+<details>
+  <summary><span class="no">③</span>为什么去耦偏偏是 0.1µF<span class="arrow">▾</span></summary>
+  <div class="body">
+    <p>去耦电容的活，是把电源线上的高频噪声就地短路到地，别让它窜进芯片。噪声的频率在 MHz 级，要短路它，就得一颗在这个频率上阻抗足够低的电容。</p>
+    <ul>
+      <li>拿 <b class="key">10µF</b> 去滤 10MHz 噪声：它的谷底在 1.6MHz，10MHz 早过了谷底，阻抗已经沿感性段爬回零点几欧——<b class="key">堵在那儿，噪声过不去</b>。</li>
+      <li>拿 <b class="key">0.1µF</b> 去滤：谷底在 16MHz，10MHz 还在容性区，阻抗只有几十毫欧——<b class="key">一条畅通的下水道</b>。</li>
+    </ul>
+    <p>所以 0.1µF 不是什么传统习惯，是被 SRF 算出来的：<b class="key">要对付 MHz 级噪声，就得选谷底落在 MHz 级的容值。</b>反过来，0.1µF 对低频纹波毫无办法（容抗太大，存不了多少电），低频的活必须交给大电容——这就引出下一节的分工。</p>
+  </div>
+</details>
+
+<details>
+  <summary><span class="no">④</span>落到发声板：三颗电容按频率分工<span class="arrow">▾</span></summary>
+  <div class="body">
+    <ul class="board">
+      <li><b>0.1µF（模组和麦克风电源脚旁）：</b>专管 MHz 级高频噪声——Wi-Fi 发射瞬间的电流尖峰、数字开关噪声。谷底约 16MHz，正对口。板上其他电容再大也替不了它。</li>
+      <li><b>10µF（AMS1117 两边、3.3V 轨上）：</b>管中低频——负载变化时先顶一阵，等稳压器反应过来。谷底约 1.6MHz，中频段阻抗最低的就是它。</li>
+      <li><b>470µF（LM2596 输出、功放电源旁）：</b>管两件事：抹平 LM2596 的 150kHz 开关纹波、功放低音瞬间的大电流。注意它的谷底只有约 60kHz，150kHz 时其实已经爬进感性区一点了——能干活靠的是容值大、存货多，<b>高频性能它本来就不行，所以旁边必须有陶瓷电容搭档</b>。</li>
+      <li><b>并联是分工，不是叠加：</b>三颗并联后，总阻抗曲线是三条 V 的下包络——每个频段由谷底离它最近的那颗当主力。这就是为什么电源旁永远是「一大一小」搭配，而不是一颗大的包打天下。</li>
+      <li><b>埋个雷，第 7 课拆：</b>走线和过孔也是导线，也有电感，会串进 ESL 里。0.1µF 离芯片远几毫米，多串进去的电感就能把它的谷底从 16MHz 拉低一大截——<b>去耦电容「贴着放」不是讲究，是保命。</b></li>
+    </ul>
+  </div>
+</details>
+
+<details class="sum">
+  <summary>记住三句话<span class="arrow">▾</span></summary>
+  <div class="body">
+    <ul>
+      <li>真实电容是<b>电容 + ESR + ESL 的串联套餐</b>：低频电容说了算，高频电感翻脸。</li>
+      <li>阻抗曲线是 <b>V 形</b>：谷底叫自谐振频率，<b>SRF 以下像电容、以上变电感</b>，谷底阻抗 ≈ ESR；容值越大，谷底越靠左。</li>
+      <li>去耦按频率分工：<b>0.1µF 管 MHz 高频、10µF 管中低频、470µF 管纹波和大电流</b>——并联是分工，不是叠加。</li>
+    </ul>
+  </div>
+</details>
+
+<footer>硬件基础课 · 电容篇 · 第 4 课 ｜ 下一课：ESR / 纹波电流 / 耐压——LM2596 两头电容的选型账<br><a href="../index.html">← 回课程主页</a></footer>
+
+</div>
+
+<script>
+// 素材以文本形式托管，打开页面时自动解码成图片/视频；加载失败自动重试
+function loadMedia(el, tries) {
+  var path = el.getAttribute('data-b64');
+  var mime = /\.mp4\.b64$/.test(path) ? 'video/mp4' : (/\.png\.b64$/.test(path) ? 'image/png' : 'image/jpeg');
+  fetch(path).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) {
+    var bin = atob(t.replace(/\s+/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    el.src = URL.createObjectURL(new Blob([bytes], { type: mime }));
+    if (el.tagName === 'VIDEO') el.load();
+  }).catch(function () {
+    if (tries < 3) setTimeout(function () { loadMedia(el, tries + 1); }, 3000);
+    else el.insertAdjacentHTML('afterend', '<div class="cap">素材加载失败，刷新一下再试</div>');
+  });
+}
+document.querySelectorAll('[data-b64]').forEach(function (el) { loadMedia(el, 0); });
+</script>
+</body>
+</html>
