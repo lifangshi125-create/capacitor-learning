@@ -78,8 +78,8 @@
 <details class="sec" open>
   <summary><h2><span class="no">①</span>充电：电子被「泵」到一个极板上，堆住</h2></summary><div class="body">
   <div class="watch">▶ 先看动画（10 秒）：电池接上电容，蓝色电子沿导线流动</div>
-  <video controls preload="metadata" src="videos/cap-charge.mp4"></video>
-  <img class="still" src="frames/charge.jpg" alt="充电动画抽帧：电子沿导线流向极板">
+  <video controls preload="metadata" data-b64="videos/cap-charge.mp4.b64"></video>
+  <img class="still" data-b64="frames/charge.jpg.b64" alt="充电动画抽帧：电子沿导线流向极板">
   <div class="cap">抽帧：电子正沿导线往左极板跑</div>
   <p>电容是两块金属极板夹一层绝缘。接上电池后发生了什么：</p>
   <ul>
@@ -94,8 +94,8 @@
 <details class="sec">
   <summary><h2><span class="no">②</span>放电：堆住的电子从外电路跑回去，中和掉</h2></summary><div class="body">
   <div class="watch">▶ 看动画（10 秒）：拿掉电池，把充好的电容接上灯泡</div>
-  <video controls preload="metadata" src="videos/cap-discharge.mp4"></video>
-  <img class="still" src="frames/discharge.jpg" alt="放电动画抽帧：电子流过灯泡，灯泡发亮">
+  <video controls preload="metadata" data-b64="videos/cap-discharge.mp4.b64"></video>
+  <img class="still" data-b64="frames/discharge.jpg.b64" alt="放电动画抽帧：电子流过灯泡，灯泡发亮">
   <div class="cap">抽帧：电子从左极板出发，流过灯泡往右极板跑，灯泡被点亮</div>
   <p>把两极板用一根带负载的导线接通，刚才分开的电荷立刻找路回家：</p>
   <ul>
@@ -109,8 +109,8 @@
 <details class="sec">
   <summary><h2><span class="no">③</span>通交流、隔直流：其实是同一件事的两面</h2></summary><div class="body">
   <div class="watch">▶ 看动画（10 秒）：换上交流电源，灯泡一直亮着不灭</div>
-  <video controls preload="metadata" src="videos/cap-ac.mp4"></video>
-  <img class="still" src="frames/ac.jpg" alt="交流动画抽帧：交流电源、电容、持续发亮的灯泡">
+  <video controls preload="metadata" data-b64="videos/cap-ac.mp4.b64"></video>
+  <img class="still" data-b64="frames/ac.jpg.b64" alt="交流动画抽帧：交流电源、电容、持续发亮的灯泡">
   <div class="cap">抽帧：左边是交流电源（正弦波标志），灯泡持续发亮</div>
   <p><b class="key">隔直流：</b>直流电压方向不变。电容充一次就满，之后电流永久归零——从外面看，就是直流被挡住了。没什么神秘，就是「充完就不再让电流过」。</p>
   <p><b class="key">通交流：</b>交流电压不停换方向。电容刚充到正的一半，电压反过来了，它就先放电、再反着充……<b class="key">永远在充电—放电—反向充电里循环</b>，外电路里的电流也就一直来回跑，灯泡一直亮。从外面看，就像交流「通过」了电容。</p>
@@ -140,5 +140,22 @@
 <footer>硬件基础课 · 电容篇 第 2 课 ｜ 下一课：陶瓷介质四大分类（C0G / X7R / X5R / Y5V）</footer>
 
 </div>
+
+<script>
+// 素材以文本形式托管，打开页面时自动解码成图片/视频
+document.querySelectorAll('[data-b64]').forEach(function (el) {
+  var path = el.getAttribute('data-b64');
+  var mime = /\.mp4\.b64$/.test(path) ? 'video/mp4' : (/\.png\.b64$/.test(path) ? 'image/png' : 'image/jpeg');
+  fetch(path).then(function (r) { return r.text(); }).then(function (t) {
+    var bin = atob(t.replace(/\s+/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    el.src = URL.createObjectURL(new Blob([bytes], { type: mime }));
+    if (el.tagName === 'VIDEO') el.load();
+  }).catch(function () {
+    el.insertAdjacentHTML('afterend', '<div class="cap">素材加载失败，刷新一下再试</div>');
+  });
+});
+</script>
 </body>
 </html>
