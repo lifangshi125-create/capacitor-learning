@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第5课 · ESR / 纹波电流 / 耐压</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0a0f24; color: #e8ecf8;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    line-height: 1.75; font-size: 17px;
+    padding: 20px 14px 48px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  header { text-align: center; padding: 18px 0 8px; }
+  header .kicker { color: #7fd4ff; font-size: 14px; letter-spacing: 2px; }
+  header h1 { font-size: 27px; line-height: 1.4; margin: 8px 0 6px; }
+  header .sub { color: #9aa7cc; font-size: 14px; }
+  .goal {
+    background: #121a3d; border: 1px solid #26336b; border-radius: 12px;
+    padding: 14px 16px; margin: 18px 0 22px; font-size: 16px;
+  }
+  .goal b { color: #ffd76a; }
+  details {
+    background: #101736; border: 1px solid #232f63; border-radius: 12px;
+    margin-bottom: 14px; overflow: hidden;
+  }
+  summary {
+    list-style: none; cursor: pointer;
+    padding: 14px 16px; font-size: 19px; font-weight: 600;
+    display: flex; align-items: center; gap: 8px;
+    user-select: none; -webkit-user-select: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary .no { color: #7fd4ff; }
+  summary .arrow {
+    margin-left: auto; color: #7fd4ff; font-size: 15px;
+    transition: transform .2s ease; flex: none;
+  }
+  details[open ] summary .arrow { transform: rotate(180deg); }
+  details[open ] summary { border-bottom: 1px solid #232f63; }
+  .body { padding: 6px 16px 16px; }
+  .watch { color: #9aa7cc; font-size: 14px; margin: 8px 0 10px; }
+  video, img.still { width: 100%; border-radius: 10px; display: block; background: #000; }
+  img.still { margin-top: 10px; }
+  .cap { color: #9aa7cc; font-size: 13px; text-align: center; margin: 6px 0 12px; }
+  p { margin: 10px 0; }
+  b.key { color: #ffd76a; }
+  .warn {
+    background: #2a1430; border: 1px solid #6b2a4a; border-radius: 10px;
+    padding: 10px 14px; margin: 12px 0; font-size: 15.5px;
+  }
+  .warn b { color: #ff9db1; }
+  ul { margin: 8px 0 8px 20px; }
+  li { margin: 6px 0; }
+  .board li b { color: #8df0b3; }
+  table {
+    width: 100%; border-collapse: collapse; margin: 12px 0;
+    font-size: 15.5px; background: #0d1430;
+  }
+  th, td { border: 1px solid #26336b; padding: 8px 10px; text-align: left; }
+  th { background: #16204a; color: #7fd4ff; font-weight: 600; }
+  td.code { color: #ffd76a; font-weight: 700; white-space: nowrap; }
+  details.sum { background: #0e2a1e; border-color: #1f5c3d; }
+  details.sum summary { color: #8df0b3; }
+  details.sum summary .arrow { color: #8df0b3; }
+  details.sum[open ] summary { border-bottom-color: #1f5c3d; }
+  footer { text-align: center; color: #5f6c96; font-size: 13px; margin-top: 26px; }
+  footer a { color: #7fd4ff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">硬件基础课 · 电容篇</div>
+  <h1>第 5 课：ESR / 纹波电流<br>与耐压</h1>
+  <div class="sub">对应《电容选型指南》§6.1–6.3、§6.5、§6.6 ｜ 图文为主，配 1 段自制小动画 ｜ 点标题展开每一节</div>
+</header>
+
+<div class="goal">
+  这一课只钉死一件事：<b>电容怕的不是电压，是电流。</b>ESR 把流过电容的纹波电流变成热量，烧电容的从来不是电压超了多少，而是电流在里面烤了多久。耐压则是另一笔账：标称耐压是“撑得住不坏”，不是“随便用”。
+</div>
+
+<details open>
+  <summary><span class="no">①</span>ESR 是什么：套餐里的发热件<span class="arrow">▾</span></summary>
+  <div class="body">
+    <p>第 4 课说过，真实电容是「电容 + ESR + ESL」的串联套餐。这一课的主角换成 <b class="key">ESR——等效串联电阻</b>：极板不是超导体、电解液不是纯导体、引脚也有电阻，电流流过这些地方总要损耗。把所有损耗打包成一颗串联的小电阻，就是 ESR。</p>
+    <p>打个比方：ESR 就像水管里的一段生锈管子——水（电流）流过去不光要费力气，还会把管子磨热。管子越锈（ESR 越大），发热越厉害。</p>
+    <img class="still" data-b64="images/esr-compare.png.b64" alt="三类电容 ESR 典型量级对比：陶瓷毫欧级、钽电容零点几欧、铝电解零点零几到零点几欧">
+    <div class="cap">三类电容的 ESR 大概在哪个量级（典型值，同一容值下对比才有意义）</div>
+    <ul>
+      <li><b class="key">陶瓷 MLCC：几毫欧。</b>极板是金属、电极短，损耗最小——所以 0.1µF 去耦电容基本不怕纹波电流烤。</li>
+      <li><b class="key">铝电解：零点零几到零点几欧。</b>电解液导电性差，是它 ESR 大的根子。容值越大、体积越大，ESR 反而越小（并联的路多了）。</li>
+      <li><b class="key">钽电容：居中，零点一到一欧。</b>注意它耐压降额最严，下一节讲。</li>
+    </ul>
+    <p>ESR 还会跟着温度和频率变：<b class="key">电解电容天冷 ESR 会暴涨</b>（电解液变稠，−20°C 时能涨好几倍）——冬天户外设备电容先出问题，多半是它。频率越高，ESR 里电解液那部分损耗也越大。</p>
+    <img class="still" data-b64="images/esr-valley.png.b64" alt="同一颗 10µF 阻抗曲线：ESR 越大谷底越浅，谷底阻抗约等于 ESR">
+    <div class="cap">同一颗 10µF：ESR 越大，谷底越浅——谷底的深度就是 ESR 的数值</div>
+    <p>回头看第 4 课的 V 形曲线：谷底为什么不为零？<b class="key">因为谷底还剩一颗 ESR。</b>ESR 5mΩ 的陶瓷谷底能探到 5mΩ，ESR 500mΩ 的电解谷底只能到 0.5Ω——同样一颗 10µF，滤波能力天差地别。</p>
+  </div>
+</details>
+
+<details>
+  <summary><span class="no">②</span>纹波电流：电流在里面烤，电容是被烤坏的<span class="arrow">▾</span></summary>
+  <div class="body">
+    <div class="watch">▶ 先看小动画找感觉：纹波电流一来一回穿过电容，ESR 上的发热功率跟着电流的平方跳——电流翻一倍，发热翻四倍</div>
+    <img class="still" data-b64="images/ripple-heat.gif.b64" alt="纹波电流与 ESR 发热动画：电流正弦变化，发热功率随电流平方变化">
+    <p>开关电源里，电容每秒要被充放电十几万次。电流每一次流过 ESR，都按 <b class="key">P = I² × ESR</b> 变成热量。注意是<b class="key">电流的平方</b>——电流翻一倍，发热翻四倍。这就是纹波电流最毒的地方。</p>
+    <img class="still" data-b64="images/ripple-heat.png.b64" alt="纹波电流发热曲线：不同 ESR 下温升随纹波电流上升，10°C 为额定上限">
+    <div class="cap">纹波电流发热：ESR 越大，温升爬得越陡（热阻按 30°C/W 估算）</div>
+    <p>电容手册里的「额定纹波电流」就是这么来的：<b class="key">在最高工作温度下，允许流过多大的纹波电流、让电容自身温升不超过 10°C。</b>超过它，电解液加速干涸，容值往下掉、ESR 往上涨，越涨越热——恶性循环，最后鼓包漏液。</p>
+    <ul>
+      <li>温度越高，允许的纹波电流越小（105°C 的电容在 105°C 时只能按标称的一小半用）。</li>
+      <li>并联两颗电容，纹波电流分摊，发热按平方关系下降——这是大电流场合爱并联的真正原因，不只是为了容值翻倍。</li>
+    </ul>
+    <div class="warn"><b>常见误区：</b>以为电容只看容值和耐压就够了。开关电源输出电容选型，第一看纹波电流够不够、第二看 ESR 多大，容值反而排在后面——容值够大但 ESR 大，输出纹波照样大。</div>
+  </div>
+</details>
+
+<details>
+  <summary><span class="no">③</span>耐压：标称是“撑得住”，不是“随便用”<span class="arrow">▾</span></summary>
+  <div class="body">
+    <p>耐压标的是「加到这个电压还不击穿」，不是「长期工作在这个电压没问题」。长期顶着标称耐压用，绝缘老化加速，寿命打折。所以行规是<b class="key">降额使用</b>：工作电压只用到标称耐压的七成以下。</p>
+    <img class="still" data-b64="images/derating.png.b64" alt="耐压降额柱状图：12V 输入用 25V、5V 轨用 16V、3.3V 轨用 10V，均低于 70% 上限">
+    <div class="cap">降额示例：三条轨都只用到耐压的三到五成，余量充足</div>
+    <table>
+      <tr><th>电容类型</th><th>降额口径</th><th>为什么</th></tr>
+      <tr><td class="code">铝电解</td><td>用到 ≤70% 标称</td><td>留余量抗上电浪涌和温度老化</td></tr>
+      <tr><td class="code">陶瓷 MLCC</td><td>用到 ≤70% 标称</td><td>耐压余量还关系到直流偏压掉容值（第 6 课细讲）</td></tr>
+      <tr><td class="code">钽电容</td><td>用到 ≤50% 标称</td><td>最严：钽电容击穿是短路起火，不是慢慢坏</td></tr>
+    </table>
+    <p>还要算一笔浪涌账：<b class="key">12V 插上电源的瞬间、USB 热插拔的瞬间，电压会冲出一个尖峰</b>，比稳态工作电压高一截。降额留出的余量，一部分就是给尖峰准备的——标称耐压卡得太死，尖峰一来就击穿。</p>
+  </div>
+</details>
+
+<details>
+  <summary><span class="no">④</span>落到发声板：LM2596 两头电容的选型账<span class="arrow">▾</span></summary>
+  <div class="body">
+    <p>拿 LM2596 的 5V 输出这颗 470µF 电解算一笔账（按原理图 L1 = 33µH、开关频率 150kHz 估算）：</p>
+    <ul class="board">
+      <li><b>电感纹波电流：</b>ΔI = 5V × (1 − 0.42) / (33µH × 150kHz) ≈ <b>0.59A</b>（峰峰值）。电容每秒被这 0.59A 来回冲 15 万次。</li>
+      <li><b>纹波电压：</b>ESR 按 0.1Ω 估，ESR 顶出来的纹波 ≈ 0.1Ω × 0.59A ≈ <b>59mV</b>；容值本身顶出来的只有约 1mV——<b>输出纹波几乎全是 ESR 的锅</b>，换更大容值没用，换低 ESR 才管用。</li>
+      <li><b>发热：</b>纹波电流有效值约 0.17A，P = 0.17² × 0.1 ≈ <b>3mW</b>，不热。输入端那颗电容电流更大（断续方波，按 1A 负载估约 0.49A），发热约 24mW，同样宽松——<b>LM2596 这儿的纹波账很宽松，不用担心。</b></li>
+      <li><b>功放 470µF：</b>4Ω 喇叭、5V 供电，低音瞬间的峰值电流约 1.25A。ESR 每 0.1Ω 就多出 0.125V 的瞬时压降——<b>这颗电容必须贴着功放模块放</b>，走线长了等于白搭。</li>
+      <li><b>AMS1117 输出的 10µF 陶瓷，埋了个雷：</b>老式 LDO 的内部补偿靠输出电容的 ESR 提供一个零点，纯陶瓷 ESR 只有几毫欧，<b>有可能让 3.3V 输出起振荡</b>。这不是定论，是待验证的提醒——上电后拿示波器看一眼 3.3V 有没有几十 mV 的高频振荡，有就串一颗 0.5Ω 小电阻或换钽电容。</li>
+      <li><b>0.1µF 陶瓷不怕纹波：</b>ESR 只有毫欧级，P = I² × ESR 小到可以忽略——它只管高频噪声，纹波电流的活本来就不归它。</li>
+    </ul>
+    <p>漏电流一句话带过：电解的漏电流上限约 0.01 × C × V（470µF × 5V 约 24µA），陶瓷是 nA 级。板子是 12V 适配器供电，不是电池待机，<b>漏电流这节对你的板子基本没帮助</b>，知道有这回事就行。</p>
+  </div>
+</details>
+
+<details class="sum">
+  <summary>记住三句话<span class="arrow">▾</span></summary>
+  <div class="body">
+    <ul>
+      <li>ESR 是电容里的发热件：<b>谷底深度 = ESR</b>；陶瓷毫欧级、电解零点几欧，差两个量级。</li>
+      <li>纹波电流按 <b>P = I² × ESR</b> 烤电容：电流翻倍发热翻四倍，额定纹波电流就是温升 10°C 那条线；LM2596 这儿的账很宽松，功放那颗才要贴着放。</li>
+      <li>耐压要降额：<b>工作电压用到标称的 70% 以下</b>，钽电容 50%；余量是给浪涌尖峰留的。</li>
+    </ul>
+  </div>
+</details>
+
+<footer>硬件基础课 · 电容篇 · 第 5 课 ｜ 下一课：容值三坑——3.3V 轨上标 10µF 实际剩多少<br><a href="../index.html">← 回课程主页</a></footer>
+
+</div>
+
+<script>
+// 素材以文本形式托管，打开页面时自动解码成图片/视频；加载失败自动重试
+function loadMedia(el, tries) {
+  var path = el.getAttribute('data-b64');
+  var mime = /\.mp4\.b64$/.test(path) ? 'video/mp4' : (/\.png\.b64$/.test(path) ? 'image/png' : (/\.gif\.b64$/.test(path) ? 'image/gif' : 'image/jpeg'));
+  fetch(path).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) {
+    var bin = atob(t.replace(/\s+/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    el.src = URL.createObjectURL(new Blob([bytes], { type: mime }));
+    if (el.tagName === 'VIDEO') el.load();
+  }).catch(function () {
+    if (tries < 3) setTimeout(function () { loadMedia(el, tries + 1); }, 3000);
+    else el.insertAdjacentHTML('afterend', '<div class="cap">素材加载失败，刷新一下再试</div>');
+  });
+}
+document.querySelectorAll('[data-b64]').forEach(function (el) { loadMedia(el, 0); });
+</script>
+</body>
+</html>
