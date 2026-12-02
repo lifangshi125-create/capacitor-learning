@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第6课 · 容值三坑：温度 / 直流偏压 / 老化</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0a0f24; color: #e8ecf8;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    line-height: 1.75; font-size: 17px;
+    padding: 20px 14px 48px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  header { text-align: center; padding: 18px 0 8px; }
+  header .kicker { color: #7fd4ff; font-size: 14px; letter-spacing: 2px; }
+  header h1 { font-size: 27px; line-height: 1.4; margin: 8px 0 6px; }
+  header .sub { color: #9aa7cc; font-size: 14px; }
+  .goal {
+    background: #121a3d; border: 1px solid #26336b; border-radius: 12px;
+    padding: 14px 16px; margin: 18px 0 22px; font-size: 16px;
+  }
+  .goal b { color: #ffd76a; }
+  details {
+    background: #101736; border: 1px solid #232f63; border-radius: 12px;
+    margin-bottom: 14px; overflow: hidden;
+  }
+  summary {
+    list-style: none; cursor: pointer;
+    padding: 14px 16px; font-size: 19px; font-weight: 600;
+    display: flex; align-items: center; gap: 8px;
+    user-select: none; -webkit-user-select: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary .no { color: #7fd4ff; }
+  summary .arrow {
+    margin-left: auto; color: #7fd4ff; font-size: 15px;
+    transition: transform .2s ease; flex: none;
+  }
+  details[open ] summary .arrow { transform: rotate(180deg); }
+  details[open ] summary { border-bottom: 1px solid #232f63; }
+  .body { padding: 6px 16px 16px; }
+  .watch { color: #9aa7cc; font-size: 14px; margin: 8px 0 10px; }
+  video, img.still { width: 100%; border-radius: 10px; display: block; background: #000; }
+  img.still { margin-top: 10px; }
+  .cap { color: #9aa7cc; font-size: 13px; text-align: center; margin: 6px 0 12px; }
+  p { margin: 10px 0; }
+  b.key { color: #ffd76a; }
+  .warn {
+    background: #2a1430; border: 1px solid #6b2a4a; border-radius: 10px;
+    padding: 10px 14px; margin: 12px 0; font-size: 15.5px;
+  }
+  .warn b { color: #ff9db1; }
+  ul { margin: 8px 0 8px 20px; }
+  li { margin: 6px 0; }
+  .board li b { color: #8df0b3; }
+  table {
+    width: 100%; border-collapse: collapse; margin: 12px 0;
+    font-size: 15.5px; background: #0d1430;
+  }
+  th, td { border: 1px solid #26336b; padding: 8px 10px; text-align: left; }
+  th { background: #16204a; color: #7fd4ff; font-weight: 600; }
+  td.code { color: #ffd76a; font-weight: 700; white-space: nowrap; }
+  details.sum { background: #0e2a1e; border-color: #1f5c3d; }
+  details.sum summary { color: #8df0b3; }
+  details.sum summary .arrow { color: #8df0b3; }
+  details.sum[open ] summary { border-bottom-color: #1f5c3d; }
+  footer { text-align: center; color: #5f6c96; font-size: 13px; margin-top: 26px; }
+  footer a { color: #7fd4ff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">硬件基础课 · 电容篇</div>
+  <h1>第 6 课：容值三坑<br>温度 / 直流偏压 / 老化</h1>
+  <div class="sub">对应《电容选型指南》§6.4 ｜ 图文为主，配 1 段自制小动画 ｜ 点标题展开每一节</div>
+</header>
+
+<div class="goal">
+  这一课只钉死一件事：<b>标称容值不是实际容值。</b>温度、直流偏压、老化三个坑叠起来，一颗标着 10µF 的电容，装到 3.3V 轨上实际可能只剩约 5µF。按标称容值做设计，等于按一半的量在裸奔。
+</div>
+
+<details open>
+  <summary><span class="no">①</span>温度坑：第 3 课的分类，落成数字<span class="arrow">▾</span></summary>
+  <div class="body">
+    <p>第 3 课讲过陶瓷介质的四个班：C0G、X7R、X5R、Y5V。这一节不重复原理，只把「温度一变容值变多少」钉成数字——这是叠账的第一笔：</p>
+    <table>
+      <tr><th>介质</th><th>全温区容值变化</th><th>怎么理解</th></tr>
+      <tr><td class="code">X7R</td><td>±15%（−55 ~ +125℃）</td><td>班里的优等生，最坏也就掉一成半</td></tr>
+      <tr><td class="code">X5R</td><td>±15%（上限只到 +85℃）</td><td>变化率同 X7R，但超过 85℃ 就没人担保了</td></tr>
+      <tr><td class="code">Y5V</td><td>+22% / −82%</td><td>最坑：温度到边角时只剩约两成，第 3 课算过 10µF 最坏剩约 1.8µF</td></tr>
+      <tr><td class="code">C0G</td><td>≈0</td><td>基本免疫，一句话带过——但它做不大容值，µF 级的活轮不到它</td></tr>
+    </table>
+    <p>电解电容也有温度坑，方向不一样：<b class="key">天一冷，容值往下掉、ESR 往上涨</b>——就是第 5 课说的电解液变稠。−20℃ 时 ESR 能涨好几倍，容值也能掉两三成。室内用的板子不用太担心，冬天放户外的设备先查它。</p>
+  </div>
+</details>
+
+<details>
+  <summary><span class="no">②</span>直流偏压坑：本课主角，电压一加容值就缩<span class="arrow">▾</span></summary>
+  <div class="body">
+    <div class="watch">▶ 先看小动画找感觉：一颗 10µF/10V 的 0805 X7R，直流电压从 0 升到 5V 再回落，实际容值跟着缩水又恢复</div>
+    <img class="still" data-b64="images/dcbias.gif.b64" alt="直流偏压动画：电压 0 到 5V 往返，10µF 的实际容值在 10µF 与 6.5µF 之间同步变化">
+    <p>为什么会这样？Class II 陶瓷（X7R、X5R、Y5V）用的是<b class="key">铁电介质</b>，它存电荷靠内部无数小电畴翻转来响应电场。你在它两端加上直流电压，等于先把一部分电畴<b class="key">「钉」在偏置方向上</b>——被钉住的电畴没法再翻转响应信号，能干活的越来越少，有效容值就随直流电压升高一路往下掉。断电后钉子松开，容值还会恢复，所以这不是损坏，是脾气。</p>
+    <p>掉多少，看两件事：<b class="key">封装越小掉得越狠</b>（介质层薄、同电压下电场更强），<b class="key">额定耐压越接近工作电压掉得越狠</b>（偏压占耐压的比例越高）。同样标 10µF，三种买法的差别大得吓人：</p>
+    <img class="still" data-b64="images/dcbias.png.b64" alt="直流偏压保持率曲线：0603 6.3V X5R 在 3.3V 剩 55%、5V 剩 35%；0805 10V X7R 在 3.3V 剩 80%、5V 剩 65%；1206 25V X7R 在 3.3V 剩 95%、5V 剩 90%">
+    <div class="cap">容值保持率随直流电压的变化（典型估算曲线，按厂商公开曲线形状绘制；具体数值以厂商数据手册为准）</div>
+    <ul>
+      <li><b class="key">10µF/6.3V · 0603 · X5R：</b>3.3V 时剩约 55%，5V 时只剩约 35%——标 10µF 实际 3.5µF。</li>
+      <li><b class="key">10µF/10V · 0805 · X7R：</b>3.3V 时剩约 80%，5V 时剩约 65%。</li>
+      <li><b class="key">10µF/25V · 1206 · X7R：</b>3.3V 时剩约 95%，5V 时还剩约 90%——耐压留够、封装够大，坑就基本填平。</li>
+    </ul>
+    <p><b class="key">对策就三条：</b>①耐压选工作电压的 2 倍以上；②µF 级别的电容优先 0805、1206 大封装，别贪 0603 的便宜和小；③要算准，去查厂商的直流偏压曲线——村田等厂商官网有免费的特性查询工具，输入料号就能看这颗电容在你的电压下到底剩多少。</p>
+    <div class="warn"><b>谁没有这个坑：</b>C0G 是非铁电介质，不靠电畴翻转，没有偏压坑；铝电解的容值由氧化膜的面积和厚度决定，同样不靠铁电介质——<b>直流偏压只坑 Class II 陶瓷这一家。</b></div>
+  </div>
+</details>
+
+<details>
+  <summary><span class="no">③</span>老化坑：时间也在偷容值，电解还要算寿命<span class="arrow">▾</span></summary>
+  <div class="body">
+    <p><b class="key">陶瓷的老化是慢慢缩水。</b>铁电介质的电畴会随时间自发「松弛」，容值按对数规律衰减：X7R 大约每过 10 倍时间（1 小时 → 10 小时 → 100 小时……）掉 1–2.5%。有个有意思的细节：回流焊时温度超过居里点（约 125℃），电畴被彻底打乱，<b class="key">老化时钟会被「重置」</b>——所以刚焊好的板子测着容值偏高、放上一年再测变低了，不是你测错了，是它一直在悄悄缩水。</p>
+    <p><b class="key">电解的老化是真寿命。</b>它的命门是电解液干涸：液越少，容值越低、ESR 越高，直到不合格。干涸速度由温度决定，行规有一条寿命律：</p>
+    <p style="text-align:center"><b class="key">L = L0 × 2<sup>（额定温度 − 实际温度）/ 10</sup></b></p>
+    <img class="still" data-b64="images/life.png.b64" alt="铝电解寿命曲线：额定 2000 小时 105 度，45 度时约 128000 小时合 14.6 年，温度每降 10 度寿命翻倍">
+    <div class="cap">铝电解预期寿命随实际温度变化（额定 2,000h / 105℃ 的电容；纵轴对数）</div>
+    <p>算一笔账：一颗标称寿命 2,000 小时 / 105℃ 的电解，装在实际温度只有 45℃ 的位置上——温差 60℃，翻 6 次倍，L = 2000 × 2<sup>6</sup> = <b class="key">128,000 小时 ≈ 14.6 年</b>。反过来，真让它在 105℃ 满温跑，2,000 小时只有 83 天。<b class="key">温度每降 10℃，寿命翻一倍</b>——电解电容的寿命焦虑，本质是温度焦虑。</p>
+  </div>
+</details>
+
+<details>
+  <summary><span class="no">④</span>落到发声板：3.3V 轨那颗 10µF 的叠账<span class="arrow">▾</span></summary>
+  <div class="body">
+    <p>把三个坑加上出厂容差，给 AMS1117 旁那颗 10µF 做一次最坏情况叠账（按 0805、X7R、耐压 10V 估）：</p>
+    <img class="still" data-b64="images/stackup.png.b64" alt="叠账瀑布图：标称 10 经容差到 8.0、温度到 6.8、直流偏压到 5.4、老化到 5.2 微法">
+    <div class="cap">最坏叠账：10 → 8.0 → 6.8 → 5.4 → 约 5.2µF，只剩一半</div>
+    <ul class="board">
+      <li><b>叠账明细：</b>标称 10µF → 容差 ±20% 取最坏 → <b>8.0</b> → 温度最坏 −15% → <b>6.8</b> → 直流偏压 @3.3V 约 −20% → <b>5.4</b> → 老化约 −5% → <b>约 5.2µF</b>。四个折扣乘下来，只剩一半。</li>
+      <li><b>结论：</b>设计时要按最坏叠账留量，不能按标称算。电路最少需要 5µF 才稳，标称就得买 10µF；需要 10µF，就往 22µF 买，或者换大封装、高耐压把偏压那笔账压下去。</li>
+      <li><b>0.1µF 去耦不用叠这笔账：</b>它一般买 25V 或 50V 耐压，工作才 3.3V，偏压占比小到可以忽略；它靠的是第 4 课的高频性能，容值差一点不影响干活。</li>
+      <li><b>470µF 电解不用担心：</b>没有偏压坑；第 5 课算过它发热约 3mW，板上温度低，按 45℃ 估寿命以十年计——这块板上最不用操心的就是它。</li>
+      <li><b>买 µF 级陶瓷的口诀：</b>耐压 ≥ 2 倍工作电压、封装别贪小、X7R 优先。照这三条买，叠账里最狠的偏压坑先被填掉一大半。</li>
+    </ul>
+  </div>
+</details>
+
+<details class="sum">
+  <summary>记住三句话<span class="arrow">▾</span></summary>
+  <div class="body">
+    <ul>
+      <li>标称容值是<b>「25℃、无偏压、刚出厂」</b>的容值，实际工作点要叠账。</li>
+      <li>直流偏压<b>只坑 Class II 陶瓷</b>：耐压留 2 倍、封装选大的。</li>
+      <li>电解寿命看温度：<b>每降 10℃ 翻一倍</b>，自家板跑得凉就不用焦虑。</li>
+    </ul>
+  </div>
+</details>
+
+<footer>硬件基础课 · 电容篇 · 第 6 课 ｜ 下一课：第 7 课：选型总结 + 去耦半径——把六课收成一张选型表<br><a href="../index.html">← 回课程主页</a></footer>
+
+</div>
+
+<script>
+// 素材以文本形式托管，打开页面时自动解码成图片/视频；加载失败自动重试
+function loadMedia(el, tries) {
+  var path = el.getAttribute('data-b64');
+  var mime = /\.mp4\.b64$/.test(path) ? 'video/mp4' : (/\.png\.b64$/.test(path) ? 'image/png' : (/\.gif\.b64$/.test(path) ? 'image/gif' : 'image/jpeg'));
+  fetch(path).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) {
+    var bin = atob(t.replace(/\s+/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    el.src = URL.createObjectURL(new Blob([bytes], { type: mime }));
+    if (el.tagName === 'VIDEO') el.load();
+  }).catch(function () {
+    if (tries < 3) setTimeout(function () { loadMedia(el, tries + 1); }, 3000);
+    else el.insertAdjacentHTML('afterend', '<div class="cap">素材加载失败，刷新一下再试</div>');
+  });
+}
+document.querySelectorAll('[data-b64]').forEach(function (el) { loadMedia(el, 0); });
+</script>
+</body>
+</html>
