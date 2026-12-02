@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第7课 · 选型总结 + 去耦半径</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0a0f24; color: #e8ecf8;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    line-height: 1.75; font-size: 17px;
+    padding: 20px 14px 48px;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  header { text-align: center; padding: 18px 0 8px; }
+  header .kicker { color: #7fd4ff; font-size: 14px; letter-spacing: 2px; }
+  header h1 { font-size: 27px; line-height: 1.4; margin: 8px 0 6px; }
+  header .sub { color: #9aa7cc; font-size: 14px; }
+  .goal {
+    background: #121a3d; border: 1px solid #26336b; border-radius: 12px;
+    padding: 14px 16px; margin: 18px 0 22px; font-size: 16px;
+  }
+  .goal b { color: #ffd76a; }
+  details {
+    background: #101736; border: 1px solid #232f63; border-radius: 12px;
+    margin-bottom: 14px; overflow: hidden;
+  }
+  summary {
+    list-style: none; cursor: pointer;
+    padding: 14px 16px; font-size: 19px; font-weight: 600;
+    display: flex; align-items: center; gap: 8px;
+    user-select: none; -webkit-user-select: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary .no { color: #7fd4ff; }
+  summary .arrow {
+    margin-left: auto; color: #7fd4ff; font-size: 15px;
+    transition: transform .2s ease; flex: none;
+  }
+  details[open ] summary .arrow { transform: rotate(180deg); }
+  details[open ] summary { border-bottom: 1px solid #232f63; }
+  .body { padding: 6px 16px 16px; }
+  .watch { color: #9aa7cc; font-size: 14px; margin: 8px 0 10px; }
+  video, img.still { width: 100%; border-radius: 10px; display: block; background: #000; }
+  img.still { margin-top: 10px; }
+  .cap { color: #9aa7cc; font-size: 13px; text-align: center; margin: 6px 0 12px; }
+  p { margin: 10px 0; }
+  b.key { color: #ffd76a; }
+  .warn {
+    background: #2a1430; border: 1px solid #6b2a4a; border-radius: 10px;
+    padding: 10px 14px; margin: 12px 0; font-size: 15.5px;
+  }
+  .warn b { color: #ff9db1; }
+  ul { margin: 8px 0 8px 20px; }
+  li { margin: 6px 0; }
+  .board li b { color: #8df0b3; }
+  table {
+    width: 100%; border-collapse: collapse; margin: 12px 0;
+    font-size: 15.5px; background: #0d1430;
+  }
+  th, td { border: 1px solid #26336b; padding: 8px 10px; text-align: left; }
+  th { background: #16204a; color: #7fd4ff; font-weight: 600; }
+  td.code { color: #ffd76a; font-weight: 700; white-space: nowrap; }
+  details.sum { background: #0e2a1e; border-color: #1f5c3d; }
+  details.sum summary { color: #8df0b3; }
+  details.sum summary .arrow { color: #8df0b3; }
+  details.sum[open ] summary { border-bottom-color: #1f5c3d; }
+  footer { text-align: center; color: #5f6c96; font-size: 13px; margin-top: 26px; }
+  footer a { color: #7fd4ff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="kicker">硬件基础课 · 电容篇</div>
+  <h1>第 7 课：选型总结<br>与去耦半径</h1>
+  <div class="sub">对应《电容选型指南》§7、§8 ｜ 图文为主，配 1 段自制小动画 ｜ 点标题展开每一节</div>
+</header>
+
+<div class="goal">
+  这一课只钉死两件事：<b>选电容先定用途再定容值</b>，以及<b>去耦电容离芯片多远还管用</b>。前六课的账，收成一张能直接照着买的表；最后一块拼图，是第 4 课埋的那个雷——走线也是电感。
+</div>
+
+<details open>
+  <summary><span class="no">①</span>去耦半径：走线电感串进 ESL，谷底跟着往低频跑<span class="arrow">▾</span></summary>
+  <div class="body">
+    <div class="watch">▶ 先看小动画找感觉：电容从离芯片 1mm 滑到 10mm，光点沿 SRF 曲线一路下滑——16MHz 掉到约 5MHz</div>
+    <img class="still" data-b64="images/srf-slide.gif.b64" alt="去耦半径动画：电容离芯片从 1mm 滑到 10mm，SRF 光点从 16MHz 滑到约 5MHz">
+    <p>第 4 课说过，真实电容的 ESL 约 1nH。但这个 1nH 只是封装里的那一份：<b class="key">焊盘到芯片电源脚之间的走线和过孔也是导线，同样有电感，串进 ESL 里</b>。总电感一变，谷底就跟着跑：</p>
+    <img class="still" data-b64="images/srf-vs-l.png.b64" alt="0.1µF 的 SRF 随总电感变化曲线：1nH 约 16MHz、6nH 约 6.5MHz、11nH 约 4.8MHz">
+    <div class="cap">0.1µF 的自谐振频率随总电感变化（按 SRF = 1/(2π√(LC)) 真算；走线/过孔电感为估算值）</div>
+    <table>
+      <tr><th>总电感</th><th>自谐振频率</th><th>怎么理解</th></tr>
+      <tr><td class="code">1nH（贴着放）</td><td>约 16MHz</td><td>封装本身的 ESL，谷底在原位</td></tr>
+      <tr><td class="code">2nH</td><td>约 11MHz</td><td>多串 1nH，谷底掉三分之一</td></tr>
+      <tr><td class="code">3nH</td><td>约 9MHz</td><td>再远一点，就只剩个位数</td></tr>
+      <tr><td class="code">6nH</td><td>约 6.5MHz</td><td>高频噪声的短路口开始变堵</td></tr>
+      <tr><td class="code">11nH</td><td>约 4.8MHz</td><td>离得远，0.1µF 的活基本白干</td></tr>
+    </table>
+    <p>估算口径：走线环路约每毫米 0.5–1nH、过孔每个约 0.5–1nH。结论就是一句话：<b class="key">离芯片远几毫米，谷底就能从 16MHz 掉到个位数 MHz</b>——第 4 课埋的雷，第 7 课拆。注意这些数是估算口径，不是实测值，量级对就行。</p>
+  </div>
+</details>
+
+<details>
+  <summary><span class="no">②</span>摆位四条规矩<span class="arrow">▾</span></summary>
+  <div class="body">
+    <img class="still" data-b64="images/placement.png.b64" alt="摆位对比示意图：左贴着放，电容离电源脚 2mm、过孔紧贴焊盘、环路小；右远了，离脚 10mm、长走线加两个过孔、环路大">
+    <div class="cap">摆位对比：同一颗 0.1µF，贴着放和放远了，环路电感差几倍（示意，不按比例）</div>
+    <ul>
+      <li><b class="key">①贴着放：</b>0.1µF 去耦电容离芯片电源脚越近越好，目标 2–5mm 内。不是讲究，是保命——每远 1 毫米，谷底就往低频掉一截。</li>
+      <li><b class="key">②过孔打在焊盘边上：</b>电容到过孔、过孔到电源层/地层的环路面积越小越好。过孔离焊盘越远，环路越大、串进的电感越多。</li>
+      <li><b class="key">③电源先经过电容再进芯片：</b>别让电容挂在支路上当摆设。电流要先流过电容的滤波口，再进芯片电源脚，噪声才有地方泄。</li>
+      <li><b class="key">④小的离芯片最近：</b>0.1µF 最近、10µF 次之、470µF 最远，按谷底频率排座次——谷底越高、越怕走线电感，越要贴着放。</li>
+    </ul>
+  </div>
+</details>
+
+<details>
+  <summary><span class="no">③</span>选型总结表：照着买<span class="arrow">▾</span></summary>
+  <div class="body">
+    <table>
+      <tr><th>用途</th><th>介质与容值</th><th>耐压与封装</th><th>盯什么</th></tr>
+      <tr><td class="code">去耦高频噪声</td><td>0.1µF X7R 陶瓷</td><td>耐压 ≥25V、0805</td><td>偏压坑小（第 6 课），关键是贴着放（本课）</td></tr>
+      <tr><td class="code">中低频储能</td><td>10µF X7R 陶瓷</td><td>耐压 ≥2 倍工作电压、0805/1206</td><td>叠账剩多少（第 6 课：标 10µF 实际约 5µF）</td></tr>
+      <tr><td class="code">开关纹波与大电流</td><td>470µF 铝电解</td><td>耐压 16V 足够</td><td>ESR 与额定纹波电流（第 5 课），别只看容值</td></tr>
+      <tr><td class="code">定时 / 滤波</td><td>小容值 C0G 陶瓷</td><td>按电路定</td><td>温漂 ≈0（第 3 课），精度场合的定海神针</td></tr>
+    </table>
+    <p>这张表就是前六课的收口：<b class="key">先定用途，再定容值；容值定了，再拿耐压、封装、ESR、纹波电流、偏压叠账逐项过筛。</b>买电容不是挑一个数字，是过一遍这张表。</p>
+  </div>
+</details>
+
+<details>
+  <summary><span class="no">④</span>复盘发声板：整板电容逐颗过一遍<span class="arrow">▾</span></summary>
+  <div class="body">
+    <p>只复盘、不改电路。摆位上的事，等画 PCB 布局时再对。</p>
+    <ul class="board">
+      <li><b>模组与麦克风电源脚旁的 0.1µF：</b>高频去耦，贴着放是对的——Wi-Fi 发射的电流尖峰、数字开关噪声，都靠它在 MHz 级短路。布局时守住 2–5mm 这条线。</li>
+      <li><b>AMS1117 两边的 10µF：</b>中低频储能，位置没问题；但要记得两笔账——第 6 课的叠账（3.3V 轨上实际约 5µF）和第 5 课的提醒（输出用纯陶瓷，LDO 有可能起振荡，上电后拿示波器看一眼 3.3V 有没有几十 mV 的高频振荡）。</li>
+      <li><b>LM2596 输入 / 输出的 470µF 电解：</b>纹波账宽松（第 5 课：发热约 3mW）、寿命以十年计（第 6 课：45℃ 下约 14.6 年）。摆位上靠近 LM2596、输入输出各守一端，别让开关电流绕远路。</li>
+      <li><b>功放旁的 470µF：</b>低音瞬间的峰值电流约 1.25A，ESR 每 0.1Ω 多掉 0.125V——贴着功放模块放，走线长了等于白搭。</li>
+      <li><b>结论：</b>这块板电容选型上没有硬伤。两个待验证点：AMS1117 输出振荡（示波器看一眼）；INMP441 座距等实物（与电容无关，顺带提醒）。</li>
+    </ul>
+  </div>
+</details>
+
+<details class="sum">
+  <summary>记住三句话<span class="arrow">▾</span></summary>
+  <div class="body">
+    <ul>
+      <li>选电容先定用途再定容值：<b>去耦 0.1µF、储能 10µF、纹波大电流 470µF</b>。</li>
+      <li>按最坏叠账留量：<b>耐压 2 倍、封装别贪小、ESR 与纹波电流额定要够</b>。</li>
+      <li>去耦电容贴着放：<b>走线每远 1 毫米，谷底就往低频掉一截</b>。</li>
+    </ul>
+  </div>
+</details>
+
+<footer>硬件基础课 · 电容篇 · 第 7 课 ｜ 电容篇 7/7 结课 · 下一步：电阻篇——接《5000字总结最强电阻选型指南》，分压、限流、上拉下拉与功耗账<br><a href="../index.html">← 回课程主页</a></footer>
+
+</div>
+
+<script>
+// 素材以文本形式托管，打开页面时自动解码成图片/视频；加载失败自动重试
+function loadMedia(el, tries) {
+  var path = el.getAttribute('data-b64');
+  var mime = /\.mp4\.b64$/.test(path) ? 'video/mp4' : (/\.png\.b64$/.test(path) ? 'image/png' : (/\.gif\.b64$/.test(path) ? 'image/gif' : 'image/jpeg'));
+  fetch(path).then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); }).then(function (t) {
+    var bin = atob(t.replace(/\s+/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    el.src = URL.createObjectURL(new Blob([bytes], { type: mime }));
+    if (el.tagName === 'VIDEO') el.load();
+  }).catch(function () {
+    if (tries < 3) setTimeout(function () { loadMedia(el, tries + 1); }, 3000);
+    else el.insertAdjacentHTML('afterend', '<div class="cap">素材加载失败，刷新一下再试</div>');
+  });
+}
+document.querySelectorAll('[data-b64]').forEach(function (el) { loadMedia(el, 0); });
+</script>
+</body>
+</html>
